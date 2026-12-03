@@ -2,6 +2,7 @@ FROM python:3.14-slim
 
 # curl is the fallback fetch path in app/ce_ingest.py when Python's own TLS egress fails.
 RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
@@ -12,7 +13,7 @@ WORKDIR /srv
 
 # Dependencies are their own layer so a code or CSV edit does not reinstall them.
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
 
 # Source is bind-mounted at run time (see docker-compose.yml); this COPY only makes the
 # image usable on its own.
