@@ -13,7 +13,8 @@ WORKDIR /srv
 
 # Dependencies are their own layer so a code or CSV edit does not reinstall them.
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
+# pip is only needed to build, and bundles an old setuptools module that scanners flag. Removed after use.
+RUN pip install --no-cache-dir -r requirements.txt && pip uninstall -y --root-user-action=ignore pip
 
 # Source is bind-mounted at run time (see docker-compose.yml); this COPY only makes the
 # image usable on its own.
